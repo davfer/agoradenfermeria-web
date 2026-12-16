@@ -1,5 +1,6 @@
 <template>
   <v-app>
+    <HolidaySnowflakes/>
     <DefaultBar/>
     <DefaultView/>
     <DefaultFooter/>
@@ -10,5 +11,6 @@
 import DefaultBar from './default/AppBar.vue'
 import DefaultView from './default/View.vue'
 import DefaultFooter from './default/AppFooter.vue'
+import HolidaySnowflakes from '@/components/HolidaySnowflakes.vue'
 
 </script>
