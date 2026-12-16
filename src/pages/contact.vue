@@ -5,7 +5,7 @@
            type="success"
            class="rounded-0"
   />
-  <v-alert v-if="error !== ''" :text="$t('contact.errorFormMessageText')" :title="$t('contact.errorFormMessageTitle')" type="error" border="false"
+  <v-alert v-if="error !== ''" :text="$t('contact.errorFormMessageText')" :title="$t('contact.errorFormMessageTitle')" type="error" :border="false"
            class="rounded-0"/>
 
   <v-card
@@ -82,7 +82,7 @@ const name = ref('')
 const mail = ref('')
 const subject = ref('')
 const message = ref('')
-const form = ref(null)
+const form = ref<{ reset: () => void } | null>(null)
 
 const captchaCode = ref('')
 
@@ -104,7 +104,7 @@ const rulesMail = [
   },
 ]
 
-async function submit(event) {
+async function submit(event: Promise<{ valid: boolean }>) {
   loading.value = true
   const results = await event
 
@@ -123,7 +123,7 @@ async function submit(event) {
     success.value = true
     error.value = ''
 
-    form.reset()
+    form.value?.reset()
   }).catch((e) => {
     console.log(e)
     success.value = false

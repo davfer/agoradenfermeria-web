@@ -1,9 +1,13 @@
 /// <reference types="vite/client" />
-/// <reference types="vue-router/auto" />
-/// <reference types="virtual:generated-layouts" />
+/// <reference types="unplugin-vue-router/client" />
+/// <reference types="vite-plugin-vue-layouts/client" />
 
 declare module '*.vue' {
   import type {DefineComponent} from 'vue'
   const component: DefineComponent<{}, {}, any>
   export default component
+}
+
+interface Window {
+  okToken?: (ev: string) => void
 }

@@ -22,6 +22,6 @@ export interface SearchResult {
     id: string;
     shown: string;
   }[];
-  magazine: Magazine;
+  magazine: Magazine & { file_path?: string };
   section: SummarySection;
 }

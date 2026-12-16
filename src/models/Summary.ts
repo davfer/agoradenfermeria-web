@@ -15,7 +15,7 @@ interface Summary {
   section: SummarySection | undefined;
   institution: Institution | undefined;
 
-  authors: string[];
+  authors: { id?: string; shown: string }[];
 }
 
 interface SummaryLabel {

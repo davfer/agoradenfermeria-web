@@ -11,11 +11,11 @@ const {mobile} = useDisplay()
 
 interface Item {
   type: string
-  magazine: Magazine
+  magazine?: Magazine
 }
 
 const items = computed((): Item[] => {
-  let its = []
+  const its: Item[] = []
 
   for (let i = 0; i < props.magazines.length; i++) {
     if (i === 4) {

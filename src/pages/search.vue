@@ -1,7 +1,7 @@
 <template>
   <v-container>
     <div class="d-flex justify-space-between pa-4 align-center">
-      <div>{{ $t('search.results', result?.total) }}</div>
+      <div>{{ $t('search.results', result?.total ?? 0) }}</div>
       <div>
         {{ $t('search.search_by') }}
         <v-btn-toggle
@@ -56,11 +56,11 @@
 
     <div>
       <search-item @keyword="(k) => query = k" v-for="r in result?.result" :key="r.id" :result="r"
-                   :query="route.query.q"/>
+                   :query="query || ''"/>
     </div>
 
     <div class="text-center my-10">
-      <v-pagination v-model="page" :length="Math.ceil(result?.total / 10)"></v-pagination>
+      <v-pagination v-model="page" :length="Math.ceil((result?.total ?? 0) / 10)"></v-pagination>
     </div>
   </v-container>
 
@@ -72,7 +72,6 @@ import {useRoute, useRouter} from "vue-router";
 import {useFetcher} from "@/lib/fetcher";
 import {SearchResults} from "@/models/Search";
 import SearchItem from "@/components/SearchItem.vue";
-import {fi} from "vuetify/locale";
 
 const result = ref<SearchResults>()
 const loading = ref(false)
@@ -86,20 +85,24 @@ const order = ref<string>('')
 const filter = ref<string>('')
 onMounted(() => {
   console.log("Search page: ", route.query)
-  query.value = route.query.q as string
-  fetchSearch(query.value, route.query.p, filter.value, order.value)
+  const rawQuery = route.query.q
+  query.value = Array.isArray(rawQuery) ? (rawQuery[0] ?? '') : (rawQuery ?? '')
+  const rawPage = Array.isArray(route.query.p) ? route.query.p[0] : route.query.p
+  const initialPage = rawPage ? Number(rawPage) || undefined : undefined
+  page.value = initialPage
+  fetchSearch(query.value, initialPage, filter.value, order.value)
 })
 
 watch(page, p => {
-  fetchSearch(query.value, p, filter.value, order.value)
+  fetchSearch(query.value ?? '', p, filter.value, order.value)
 })
 
-watch(filter, p => {
-  fetchSearch(query.value, p, filter.value, order.value)
+watch(filter, () => {
+  fetchSearch(query.value ?? '', page.value, filter.value, order.value)
 })
 
-watch(order, p => {
-  fetchSearch(query.value, p, filter.value, order.value)
+watch(order, () => {
+  fetchSearch(query.value ?? '', page.value, filter.value, order.value)
 })
 
 watch(query, q => {
@@ -107,10 +110,10 @@ watch(query, q => {
   page.value = 1
   filter.value = ''
   order.value = ''
-  fetchSearch(q as string, page.value, filter.value, order.value)
+  fetchSearch(q ?? '', page.value, filter.value, order.value)
 })
 
-const fetchSearch = async (query: string, page: number, filter: string, order: string) => {
+const fetchSearch = async (query: string, page: number | undefined, filter: string, order: string) => {
   loading.value = true
   const params = new URLSearchParams()
   params.append('q', query)
